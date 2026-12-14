@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生詞簡報提示詞生成器</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f4f6fa;
+  color: #26334a;
+}
+
+header {
+  background: #243b64;
+  color: white;
+  padding: 30px 20px;
+}
+
+header a {
+  color: #dce6f5;
+  text-decoration: none;
+}
+
+header h1 { margin-bottom: 8px; }
+
+main {
+  max-width: 850px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.panel {
+  background: white;
+  padding: 25px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #0000000d;
+}
+
+label {
+  display: block;
+  margin: 17px 0 7px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd4e0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  margin-top: 18px;
+  background: #345b96;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover { background: #243b64; }
+
+#output {
+  min-height: 250px;
+  background: #f7f9fc;
+  line-height: 1.8;
+}
+
+.note {
+  color: #718096;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="../../index.html">← 返回工具首頁</a>
+  <h1>生詞簡報提示詞生成器</h1>
+  <p>快速規劃華語生詞教學簡報</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>一、課程基本資料</h2>
+
+    <label for="topic">課程主題</label>
+    <input id="topic" placeholder="例如：我打算搬家">
+
+    <label for="level">學生華語程度</label>
+    <select id="level">
+      <option>TBCL 1（入門）</option>
+      <option>TBCL 2（初級）</option>
+      <option selected>TBCL 3（A2）</option>
+      <option>TBCL 4（中級）</option>
+      <option>TBCL 5（中高級）</option>
+      <option>TBCL 6（高級）</option>
+      <option>自訂程度</option>
+    </select>
+
+    <label for="background">學生背景</label>
+    <textarea id="background" placeholder="例如：外籍大學生，母語為英文，已學過基本華語。"></textarea>
+
+    <label for="words">本課生詞</label>
+    <textarea id="words" placeholder="請輸入生詞，可用逗號或換行分隔。&#10;例如：搬家、打算、附近、方便"></textarea>
+
+    <label for="needs">教學需求與限制</label>
+    <textarea id="needs" placeholder="例如：每個生詞需要詞性、意思、例句及圖片建議；例句須符合學生程度。"></textarea>
+
+    <label for="slides">簡報頁數</label>
+    <select id="slides">
+      <option>5 頁</option>
+      <option selected>8 頁</option>
+      <option>10 頁</option>
+      <option>12 頁</option>
+      <option>15 頁</option>
+    </select>
+
+    <button type="button" onclick="generate()">產生簡報提示詞</button>
+  </section>
+
+  <section class="panel">
+    <h2>二、生成結果</h2>
+    <p class="note">產生後可以檢查內容，再複製到你使用的 AI 工具。</p>
+    <textarea id="output" placeholder="你的簡報提示詞會顯示在這裡……" readonly></textarea>
+    <button type="button" onclick="copyPrompt()">複製提示詞</button>
+    <p id="message" class="note"></p>
+  </section>
+</main>
+
+<script>
+function generate() {
+  const topic = document.getElementById("topic").value.trim();
+  const level = document.getElementById("level").value;
+  const background = document.getElementById("background").value.trim();
+  const words = document.getElementById("words").value.trim();
+  const needs = document.getElementById("needs").value.trim();
+  const slides = document.getElementById("slides").value;
+
+  if (!topic || !words) {
+    alert("請至少填寫課程主題及本課生詞！");
+    return;
+  }
+
+  const prompt = `你是一位專業的華語教學設計專家，請協助製作一份生詞教學簡報。
+
+【課程主題】
+${topic}
+
+【學生程度】
+${level}
+
+【學生背景】
+${background || "未提供，請勿自行假設。"}
+
+【本課生詞】
+${words}
+
+【簡報頁數】
+${slides}
+
+【教學需求】
+${needs || "請依學生程度設計清楚、實用的生詞教學內容。"}
+
+【製作要求】
+1. 以華語第二語言學習者為主要對象。
+2. 每個生詞應包含詞性、適合程度的解釋及自然例句。
+3. 例句須符合學生的語言程度，不要任意使用過難詞彙。
+4. 適合使用圖片示意的內容，請提供具體圖片建議。
+5. 安排由理解、辨識到實際應用的教學活動。
+6. 簡報內容須有清楚的教學順序與版面建議。
+7. 不得自行增加未提供的目標生詞。
+8. 資料不足或有疑義時，請明確標示，不要自行編造。
+
+請依照以上條件，逐頁輸出簡報標題、教學內容、教師引導方式及版面建議。`;
+
+  document.getElementById("output").value = prompt;
+  document.getElementById("message").textContent = "已成功產生提示詞！";
+}
+
+async function copyPrompt() {
+  const output = document.getElementById("output");
+
+  if (!output.value) {
+    alert("請先產生提示詞！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    document.getElementById("message").textContent = "已成功複製！";
+  } catch (error) {
+    output.select();
+    document.execCommand("copy");
+    document.getElementById("message").textContent = "已嘗試複製提示詞。";
+  }
+}
+</script>
+
+</body>
+</html>
