@@ -1,0 +1,453 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語教材詞彙比對助手</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f4f6fa;
+  color: #26334a;
+}
+
+header {
+  background: #243b64;
+  color: white;
+  padding: 30px 20px;
+}
+
+header a {
+  color: #dce6f5;
+  text-decoration: none;
+}
+
+main {
+  max-width: 1050px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.panel {
+  background: white;
+  padding: 24px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #0000000d;
+}
+
+label {
+  display: block;
+  margin: 15px 0 7px;
+  font-weight: bold;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ccd4e0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 17px;
+  margin: 8px 5px 0 0;
+  background: #345b96;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover { background: #243b64; }
+
+button.secondary {
+  background: #64748b;
+}
+
+button.danger {
+  background: #a34b4b;
+}
+
+.note {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.links a {
+  display: block;
+  margin: 12px 0;
+  color: #345b96;
+  text-decoration: none;
+}
+
+.links a:hover {
+  text-decoration: underline;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+  font-size: 14px;
+}
+
+th, td {
+  border-bottom: 1px solid #e5eaf1;
+  padding: 11px 8px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background: #f3f6fb;
+}
+
+td input, td select {
+  min-width: 110px;
+}
+
+.status {
+  display: inline-block;
+  background: #fff4d8;
+  color: #8a6518;
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.summary div {
+  background: #f3f6fb;
+  padding: 15px;
+  border-radius: 10px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.summary strong {
+  display: block;
+  font-size: 24px;
+  color: #345b96;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="../../index.html">← 返回工具首頁</a>
+  <h1>華語教材詞彙比對助手</h1>
+  <p>整理教材生詞，對照官方詞彙分級資料</p>
+</header>
+
+<main>
+
+<section class="panel">
+  <h2>一、教材資料</h2>
+
+  <label for="book">教材名稱</label>
+  <input id="book" placeholder="例如：當代中文課程第一冊">
+
+  <label for="lesson">冊別／課次</label>
+  <input id="lesson" placeholder="例如：第一冊第五課">
+
+  <label for="words">輸入教材生詞</label>
+  <textarea id="words"
+    placeholder="每行輸入一個生詞，例如：&#10;搬家&#10;打算&#10;附近&#10;方便&#10;租房子"></textarea>
+
+  <p class="note">
+    可以一次輸入多個詞語，每行一個。
+    系統會自動去除空白及重複詞語。
+  </p>
+
+  <button type="button" onclick="createList()">建立比對清單</button>
+  <button type="button" class="secondary" onclick="clearAll()">清除資料</button>
+</section>
+
+<section class="panel">
+  <h2>二、官方詞彙查詢資源</h2>
+
+  <div class="links">
+    <a href="https://coct.naer.edu.tw/word.jsp"
+       target="_blank" rel="noopener">
+      ↗ 國教院詞語分級標準檢索系統
+    </a>
+
+    <a href="https://coct.naer.edu.tw/page.jsp?ID=41"
+       target="_blank" rel="noopener">
+      ↗ TBCL華語文詞表2026修訂版下載專區
+    </a>
+
+    <a href="https://tocfl.edu.tw/tocfl/index.php/teach/download"
+       target="_blank" rel="noopener">
+      ↗ 華測會教學資源
+    </a>
+  </div>
+
+  <p class="note">
+    查詢時請以官方系統顯示的詞目、詞義與級別為依據。
+    本工具不會自行推測或宣稱已取得官方查詢結果。
+  </p>
+</section>
+
+<section class="panel">
+  <h2>三、教材詞彙比對表</h2>
+
+  <p class="note">
+    請先點選每個詞語的官方查詢連結，再根據查詢結果填寫級別與查證狀態。
+  </p>
+
+  <div class="summary">
+    <div>
+      <strong id="total">0</strong>
+      <span>詞彙總數</span>
+    </div>
+    <div>
+      <strong id="verified">0</strong>
+      <span>已查證</span>
+    </div>
+    <div>
+      <strong id="pending">0</strong>
+      <span>待查證</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>教材生詞</th>
+          <th>官方查詢</th>
+          <th>TBCL級別</th>
+          <th>查證狀態</th>
+          <th>備註</th>
+        </tr>
+      </thead>
+      <tbody id="result">
+        <tr>
+          <td colspan="5" class="note">
+            請先輸入生詞並建立比對清單。
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <button type="button" onclick="exportCSV()">匯出 CSV 比對表</button>
+</section>
+
+</main>
+
+<script>
+function createList() {
+  const raw = document.getElementById("words").value;
+
+  const words = [...new Set(
+    raw.split(/\n/)
+      .map(w => w.trim())
+      .filter(w => w.length > 0)
+  )];
+
+  if (words.length === 0) {
+    alert("請先輸入至少一個生詞！");
+    return;
+  }
+
+  const tbody = document.getElementById("result");
+  tbody.replaceChildren();
+
+  words.forEach(word => {
+    const tr = document.createElement("tr");
+
+    const wordCell = document.createElement("td");
+    wordCell.textContent = word;
+
+    const linkCell = document.createElement("td");
+    const link = document.createElement("a");
+    link.textContent = "官方查詢 ↗";
+    link.href = "https://coct.naer.edu.tw/word.jsp";
+    link.target = "_blank";
+    link.rel = "noopener";
+    linkCell.appendChild(link);
+
+    const levelCell = document.createElement("td");
+    const level = document.createElement("select");
+
+    const options = [
+      ["", "尚未填寫"],
+      ["1", "第1級"],
+      ["2", "第2級"],
+      ["3", "第3級"],
+      ["4", "第4級"],
+      ["5", "第5級"],
+      ["6", "第6級"],
+      ["7", "第7級"],
+      ["NA", "未查得／待確認"]
+    ];
+
+    options.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item[0];
+      option.textContent = item[1];
+      level.appendChild(option);
+    });
+
+    levelCell.appendChild(level);
+
+    const statusCell = document.createElement("td");
+    const status = document.createElement("select");
+
+    [
+      ["pending", "待查證"],
+      ["verified", "已查證"],
+      ["notfound", "未查得"],
+      ["review", "需要確認"]
+    ].forEach(item => {
+      const option = document.createElement("option");
+      option.value = item[0];
+      option.textContent = item[1];
+      status.appendChild(option);
+    });
+
+    status.addEventListener("change", updateSummary);
+    level.addEventListener("change", updateSummary);
+
+    statusCell.appendChild(status);
+
+    const noteCell = document.createElement("td");
+    const note = document.createElement("input");
+    note.placeholder = "詞義、來源或備註";
+    noteCell.appendChild(note);
+
+    tr.append(
+      wordCell,
+      linkCell,
+      levelCell,
+      statusCell,
+      noteCell
+    );
+
+    tbody.appendChild(tr);
+  });
+
+  updateSummary();
+}
+
+function updateSummary() {
+  const rows = document.querySelectorAll("#result tr");
+  let verified = 0;
+  let pending = 0;
+  let total = 0;
+
+  rows.forEach(row => {
+    const selects = row.querySelectorAll("select");
+    if (selects.length !== 2) return;
+
+    total++;
+
+    if (selects[1].value === "verified") {
+      verified++;
+    } else {
+      pending++;
+    }
+  });
+
+  document.getElementById("total").textContent = total;
+  document.getElementById("verified").textContent = verified;
+  document.getElementById("pending").textContent = pending;
+}
+
+function exportCSV() {
+  const rows = document.querySelectorAll("#result tr");
+
+  if (rows.length === 0 || rows[0].querySelectorAll("td").length === 1) {
+    alert("請先建立比對清單！");
+    return;
+  }
+
+  const book = document.getElementById("book").value;
+  const lesson = document.getElementById("lesson").value;
+
+  const data = [
+    ["教材名稱", book],
+    ["冊別／課次", lesson],
+    [],
+    ["教材生詞", "TBCL級別", "查證狀態", "備註"]
+  ];
+
+  rows.forEach(row => {
+    const cells = row.querySelectorAll("td");
+    if (cells.length !== 5) return;
+
+    data.push([
+      cells[0].textContent,
+      cells[2].querySelector("select").selectedOptions[0].textContent,
+      cells[3].querySelector("select").selectedOptions[0].textContent,
+      cells[4].querySelector("input").value
+    ]);
+  });
+
+  const csv = "\uFEFF" + data.map(row =>
+    row.map(value =>
+      '"' + String(value ?? "").replace(/"/g, '""') + '"'
+    ).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "華語教材詞彙比對表.csv";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+function clearAll() {
+  if (!confirm("確定要清除目前輸入及比對資料嗎？")) {
+    return;
+  }
+
+  document.getElementById("book").value = "";
+  document.getElementById("lesson").value = "";
+  document.getElementById("words").value = "";
+
+  document.getElementById("result").replaceChildren();
+
+  document.getElementById("total").textContent = "0";
+  document.getElementById("verified").textContent = "0";
+  document.getElementById("pending").textContent = "0";
+}
+</script>
+
+</body>
+</html>
