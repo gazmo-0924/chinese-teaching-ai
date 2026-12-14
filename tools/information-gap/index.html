@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gap 資訊差工作單生成器</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f4f6fa;
+  color: #26334a;
+}
+
+header {
+  background: #243b64;
+  color: white;
+  padding: 30px 20px;
+}
+
+header a {
+  color: #dce6f5;
+  text-decoration: none;
+}
+
+main {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.panel {
+  background: white;
+  padding: 24px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #0000000d;
+}
+
+label {
+  display: block;
+  margin: 16px 0 7px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ccd4e0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 17px;
+  margin: 8px 5px 0 0;
+  background: #345b96;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover { background: #243b64; }
+
+.secondary { background: #64748b; }
+
+.note {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.worksheet {
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  padding: 22px;
+  margin-top: 18px;
+  background: white;
+}
+
+.worksheet h3 {
+  color: #243b64;
+}
+
+.worksheet table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.worksheet th, .worksheet td {
+  border: 1px solid #bfcbdc;
+  padding: 12px;
+  text-align: left;
+}
+
+.worksheet th {
+  background: #edf2fa;
+}
+
+.blank {
+  min-width: 90px;
+  height: 28px;
+  display: inline-block;
+  border-bottom: 1px solid #26334a;
+}
+
+.teacher {
+  background: #f1f5fb;
+  padding: 18px;
+  border-radius: 10px;
+  margin-top: 18px;
+  line-height: 1.8;
+}
+
+@media print {
+  body { background: white; }
+  header, .input-panel, .actions, .note {
+    display: none !important;
+  }
+  main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .panel {
+    box-shadow: none;
+    border: none;
+    padding: 0;
+  }
+  .worksheet {
+    border: none;
+    page-break-after: always;
+  }
+  .teacher {
+    page-break-before: always;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="../../index.html">← 返回工具首頁</a>
+  <h1>Information Gap 資訊差工作單生成器</h1>
+  <p>設計 A、B 卷資訊差活動，提升華語溝通能力</p>
+</header>
+
+<main>
+
+<section class="panel input-panel">
+  <h2>一、課程基本資料</h2>
+
+  <label for="topic">活動主題</label>
+  <input id="topic" placeholder="例如：安排週末旅行">
+
+  <label for="level">學生華語程度</label>
+  <select id="level">
+    <option>TBCL 1（入門）</option>
+    <option>TBCL 2（初級）</option>
+    <option selected>TBCL 3（A2）</option>
+    <option>TBCL 4（中級）</option>
+    <option>TBCL 5（中高級）</option>
+    <option>TBCL 6（高級）</option>
+  </select>
+
+  <label for="type">資訊差活動類型</label>
+  <select id="type">
+    <option>行程與時間安排</option>
+    <option>人物資料配對</option>
+    <option>商品與價格比較</option>
+    <option>地點與方向資訊</option>
+    <option>日常生活資訊交換</option>
+    <option>問題解決與共同決策</option>
+    <option>其他資訊差任務</option>
+  </select>
+
+  <label for="vocab">目標生詞</label>
+  <textarea id="vocab" placeholder="例如：旅行、車站、出發、時間、方便"></textarea>
+
+  <label for="grammar">目標語法</label>
+  <textarea id="grammar" placeholder="例如：先……再……、因為……所以……"></textarea>
+
+  <label for="pattern">建議使用的提問句型</label>
+  <textarea id="pattern" placeholder="例如：你知道……嗎？&#10;……幾點開始？&#10;你覺得哪一個比較方便？"></textarea>
+
+  <h2>二、設計資訊差內容</h2>
+
+  <p class="note">
+    每一行代表一筆資料，請使用「項目｜A 卷資訊｜B 卷資訊」的格式。
+    A、B 的資訊必須不同，不能全部填相同內容。
+  </p>
+
+  <label for="records">資訊資料（每行一筆）</label>
+  <textarea id="records" style="min-height:180px"
+    placeholder="例如：&#10;星期六活動｜上午去博物館｜下午去動物園&#10;交通方式｜搭捷運｜搭公車&#10;集合時間｜上午九點｜上午十點&#10;午餐地點｜火車站附近｜學校附近"></textarea>
+
+  <label for="task">共同任務</label>
+  <textarea id="task" placeholder="例如：兩位學生交換資訊，安排一份適合兩人的週末行程。"></textarea>
+
+  <label for="questions">活動完成條件</label>
+  <textarea id="questions" placeholder="例如：必須完成四項資料、至少互相提問三次，並說明最後的選擇。"></textarea>
+
+  <button type="button" onclick="generate()">產生 A、B 工作單</button>
+  <button type="button" class="secondary" onclick="loadExample()">載入範例</button>
+</section>
+
+<section class="panel">
+  <h2>三、工作單生成結果</h2>
+  <p class="note">
+    A、B 卷會分別顯示不同資訊，教師版則保留完整資料。
+  </p>
+
+  <div id="output">
+    <p class="note">請先填寫課程資料，再按下產生工作單。</p>
+  </div>
+
+  <div class="actions">
+    <button type="button" onclick="printSheets()">列印／另存 PDF</button>
+    <button type="button" class="secondary" onclick="copyText()">複製工作單文字</button>
+  </div>
+
+  <p id="message" class="note"></p>
+</section>
+
+</main>
+
+<script>
+let latestText = "";
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function loadExample() {
+  document.getElementById("topic").value = "安排週末旅行";
+  document.getElementById("level").value = "TBCL 3（A2）";
+  document.getElementById("type").value = "行程與時間安排";
+  document.getElementById("vocab").value =
+    "旅行、車站、出發、時間、方便";
+  document.getElementById("grammar").value =
+    "先……再……、因為……所以……";
+  document.getElementById("pattern").value =
+    "你星期六有空嗎？\n你幾點出發？\n我們先去哪裡，再去哪裡？";
+  document.getElementById("records").value =
+    "星期六活動｜上午去博物館｜下午去動物園\n" +
+    "交通方式｜搭捷運｜搭公車\n" +
+    "集合時間｜上午九點｜上午十點\n" +
+    "午餐地點｜火車站附近｜學校附近";
+  document.getElementById("task").value =
+    "兩位學生交換資訊，安排一份適合兩人的週末行程。";
+  document.getElementById("questions").value =
+    "完成四項資料，至少互相提問三次，並說明最後的選擇。";
+}
+
+function generate() {
+  const topic = document.getElementById("topic").value.trim();
+  const level = document.getElementById("level").value;
+  const type = document.getElementById("type").value;
+  const vocab = document.getElementById("vocab").value.trim();
+  const grammar = document.getElementById("grammar").value.trim();
+  const pattern = document.getElementById("pattern").value.trim();
+  const task = document.getElementById("task").value.trim();
+  const questions = document.getElementById("questions").value.trim();
+
+  const raw = document.getElementById("records").value.trim();
+
+  if (!topic || !raw || !task) {
+    alert("請至少填寫活動主題、資訊資料及共同任務！");
+    return;
+  }
+
+  const records = raw.split("\n")
+    .map(line => line.split("|").map(x => x.trim()))
+    .filter(parts => parts.some(Boolean));
+
+  if (records.some(parts => parts.length !== 3 ||
+      parts.some(value => !value))) {
+    alert("資訊資料格式不正確！每行請填寫：項目｜A 卷資訊｜B 卷資訊");
+    return;
+  }
+
+  if (records.some(parts => parts[1] === parts[2])) {
+    alert("A 卷和 B 卷的資訊必須不同，請檢查資料！");
+    return;
+  }
+
+  if (records.length < 2) {
+    alert("請至少輸入兩筆資訊資料！");
+    return;
+  }
+
+  const makeSheet = (person) => {
+    const other = person === "A" ? "B" : "A";
+    const ownIndex = person === "A" ? 1 : 2;
+    const otherIndex = person === "A" ? 2 : 1;
+
+    const rows = records.map(record => `
+      <tr>
+        <td>${escapeHTML(record[0])}</td>
+        <td>${escapeHTML(record[ownIndex])}</td>
+        <td><span class="blank"></span></td>
+      </tr>
+    `).join("");
+
+    return `
+      <div class="worksheet">
+        <h3>${escapeHTML(topic)}｜${person} 卷</h3>
+        <p><strong>學生程度：</strong>${escapeHTML(level)}</p>
+        <p><strong>活動類型：</strong>${escapeHTML(type)}</p>
+        <p><strong>你的任務：</strong>${escapeHTML(task)}</p>
+        <p>請與 ${other} 同學交談，詢問你不知道的資訊。
+        不可以直接看對方的工作單。</p>
+
+        <p><strong>目標生詞：</strong>${escapeHTML(vocab || "教師自行補充")}</p>
+        <p><strong>目標語法：</strong>${escapeHTML(grammar || "教師自行補充")}</p>
+        <p><strong>建議句型：</strong><br>
+        ${escapeHTML(pattern || "請使用適當的華語句型互相提問。").replace(/\n/g, "<br>")}</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>項目</th>
+              <th>我知道的資訊</th>
+              <th>我需要詢問的資訊</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+
+        <p><strong>完成條件：</strong>${escapeHTML(questions || "完成所有空格。")}</p>
+        <p><strong>最後的共同結論：</strong></p>
+        <div style="height:65px;border-bottom:1px solid #aaa"></div>
+      </div>
+    `;
+  };
+
+  const teacherRows = records.map(record => `
+    <tr>
+      <td>${escapeHTML(record[0])}</td>
+      <td>${escapeHTML(record[1])}</td>
+      <td>${escapeHTML(record[2])}</td>
+    </tr>
+  `).join("");
+
+  const teacher = `
+    <div class="teacher">
+      <h3>教師版｜完整資訊與活動說明</h3>
+      <p><strong>活動主題：</strong>${escapeHTML(topic)}</p>
+      <p><strong>程度：</strong>${escapeHTML(level)}</p>
+      <p><strong>活動類型：</strong>${escapeHTML(type)}</p>
+      <p><strong>共同任務：</strong>${escapeHTML(task)}</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>A 卷資訊</th>
+            <th>B 卷資訊</th>
+          </tr>
+        </thead>
+        <tbody>${teacherRows}</tbody>
+      </table>
+
+      <h4>建議教學流程</h4>
+      <ol>
+        <li>教師說明活動目標及規則。</li>
+        <li>將學生分成兩人一組，分發不同工作單。</li>
+        <li>學生使用目標生詞與語法互相提問。</li>
+        <li>學生整理資訊並完成共同任務。</li>
+        <li>教師檢查答案並進行口語回饋。</li>
+      </ol>
+
+      <p><strong>教師檢核：</strong>確認 A、B 兩卷的資訊互補，
+      並且學生必須透過溝通才能完成任務。</p>
+    </div>
+  `;
+
+  document.getElementById("output").innerHTML =
+    makeSheet("A") + makeSheet("B") + teacher;
+
+  latestText =
+    `${topic}\n程度：${level}\n活動類型：${type}\n\n` +
+    `A 卷：\n` +
+    records.map(r => `${r[0]}：${r[1]}（另一欄留白）`).join("\n") +
+    `\n\nB 卷：\n` +
+    records.map(r => `${r[0]}：${r[2]}（另一欄留白）`).join("\n") +
+    `\n\n共同任務：${task}\n完成條件：${questions}`;
+
+  document.getElementById("message").textContent =
+    "成功產生 A 卷、B 卷及教師版！";
+}
+
+function printSheets() {
+  if (!latestText) {
+    alert("請先產生工作單！");
+    return;
+  }
+  window.print();
+}
+
+async function copyText() {
+  if (!latestText) {
+    alert("請先產生工作單！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(latestText);
+    document.getElementById("message").textContent =
+      "已成功複製工作單文字！";
+  } catch (error) {
+    document.getElementById("message").textContent =
+      "瀏覽器未能自動複製，請使用列印功能或手動選取內容。";
+  }
+}
+</script>
+
+</body>
+</html>
