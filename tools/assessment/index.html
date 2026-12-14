@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語學習評量生成器</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Noto Sans TC",Arial,sans-serif;
+  background:#f3f6fb;
+  color:#263449;
+  line-height:1.7;
+}
+header{
+  background:linear-gradient(135deg,#243b63,#4776a8);
+  color:white;
+  padding:35px 20px;
+  text-align:center;
+}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;color:#e0eafa}
+main{max-width:1000px;margin:30px auto;padding:0 18px}
+.card{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  margin-bottom:20px;
+  box-shadow:0 3px 14px #1c355010;
+}
+h2{font-size:19px;color:#294b78;margin-top:0}
+label{display:block;font-weight:600;margin:13px 0 5px}
+input,select,textarea{
+  width:100%;
+  padding:11px;
+  border:1px solid #d5dce7;
+  border-radius:8px;
+  font-size:15px;
+  background:white;
+}
+textarea{min-height:85px;resize:vertical}
+button{
+  border:0;
+  border-radius:8px;
+  padding:11px 18px;
+  cursor:pointer;
+  font-size:15px;
+  font-weight:600;
+  margin:5px 5px 5px 0;
+}
+.primary{background:#315c91;color:white}
+.secondary{background:#e8eef7;color:#294b78}
+.danger{background:#fce9e9;color:#a33}
+button:hover{opacity:.85}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+.skill{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  font-weight:normal;
+}
+.skill input{width:auto}
+#result{display:none}
+.question{
+  border:1px solid #e0e6ef;
+  border-radius:10px;
+  padding:16px;
+  margin:14px 0;
+  background:#fbfcff;
+}
+.question h3{font-size:16px;margin:0 0 8px}
+.answer{color:#246b4b;background:#eaf7ef;padding:10px;border-radius:7px;margin-top:10px}
+.rubric{width:100%;border-collapse:collapse;margin-top:12px}
+.rubric th,.rubric td{border:1px solid #dce3ed;padding:9px;text-align:left}
+.rubric th{background:#edf2f8}
+.note{font-size:13px;color:#68778a}
+footer{text-align:center;padding:25px;color:#8793a3}
+@media(max-width:650px){
+  .grid{grid-template-columns:1fr}
+  .card{padding:18px}
+}
+@media print{
+  body{background:white}
+  header,.no-print,footer{display:none!important}
+  main{max-width:none;margin:0;padding:0}
+  .card{box-shadow:none;border:0;padding:5px}
+  #result{display:block!important}
+  .answer{background:white;border:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>華語學習評量生成器</h1>
+  <p>Chinese Language Assessment Generator</p>
+  <p>協助教師設計題目、答案與評分規準</p>
+</header>
+
+<main>
+
+<section class="card no-print">
+  <h2>一、評量基本設定</h2>
+
+  <div class="grid">
+    <div>
+      <label for="topic">評量主題</label>
+      <input id="topic" placeholder="例如：日常生活、租屋、購物">
+    </div>
+    <div>
+      <label for="level">華語程度（TBCL）</label>
+      <select id="level">
+        <option value="TBCL 1">TBCL 1（入門）</option>
+        <option value="TBCL 2">TBCL 2</option>
+        <option value="TBCL 3" selected>TBCL 3（基礎）</option>
+        <option value="TBCL 4">TBCL 4</option>
+        <option value="TBCL 5">TBCL 5</option>
+        <option value="TBCL 6">TBCL 6</option>
+        <option value="TBCL 7">TBCL 7</option>
+      </select>
+    </div>
+    <div>
+      <label for="audience">學生背景</label>
+      <input id="audience" placeholder="例如：以英語為母語的成人學習者">
+    </div>
+    <div>
+      <label for="count">題目數量</label>
+      <select id="count">
+        <option value="5">5 題</option>
+        <option value="10" selected>10 題</option>
+        <option value="15">15 題</option>
+        <option value="20">20 題</option>
+      </select>
+    </div>
+  </div>
+
+  <label>二、評量技能（可複選）</label>
+  <div class="grid">
+    <label class="skill"><input type="checkbox" name="skill" value="詞彙" checked> 詞彙</label>
+    <label class="skill"><input type="checkbox" name="skill" value="語法" checked> 語法</label>
+    <label class="skill"><input type="checkbox" name="skill" value="閱讀"> 閱讀</label>
+    <label class="skill"><input type="checkbox" name="skill" value="書寫"> 書寫</label>
+    <label class="skill"><input type="checkbox" name="skill" value="漢字"> 漢字</label>
+    <label class="skill"><input type="checkbox" name="skill" value="口語表達"> 口語表達</label>
+  </div>
+
+  <label for="type">三、主要題型</label>
+  <select id="type">
+    <option value="mixed">混合題型</option>
+    <option value="choice">選擇題</option>
+    <option value="fill">填空題</option>
+    <option value="match">配對題</option>
+    <option value="short">簡答題</option>
+  </select>
+
+  <label for="vocab">四、目標生詞（每行一個）</label>
+  <textarea id="vocab" placeholder="例如：搬家&#10;房租&#10;附近&#10;方便"></textarea>
+
+  <label for="grammar">五、目標語法</label>
+  <textarea id="grammar" placeholder="例如：&#10;一邊……一邊……&#10;除了……以外，還……"></textarea>
+
+  <label for="requirements">六、教師補充要求</label>
+  <textarea id="requirements" placeholder="例如：希望題目貼近日常生活，避免過度艱深的詞彙。"></textarea>
+
+  <button class="primary" onclick="generate()">生成評量試卷</button>
+  <button class="secondary" onclick="clearAll()">清除內容</button>
+
+  <p class="note">本工具依照教師提供的內容與題型模板產生練習題，並非生成式 AI。正式使用前請教師檢查題目是否符合教學目標。</p>
+</section>
+
+<section id="result" class="card">
+  <div id="paper"></div>
+  <div class="no-print">
+    <button class="primary" onclick="window.print()">列印／另存 PDF</button>
+    <button class="secondary" onclick="copyPaper()">複製評量內容</button>
+  </div>
+</section>
+
+</main>
+
+<footer>華語教學輔助工具｜Chinese Language Teaching Assistant</footer>
+
+<script>
+let currentQuestions = [];
+
+function generate(){
+  const topic=document.getElementById("topic").value.trim() || "綜合華語";
+  const level=document.getElementById("level").value;
+  const audience=document.getElementById("audience").value.trim() || "華語學習者";
+  const count=Number(document.getElementById("count").value);
+  const type=document.getElementById("type").value;
+  const vocab=document.getElementById("vocab").value.split(/\n|，|,/).map(x=>x.trim()).filter(Boolean);
+  const grammar=document.getElementById("grammar").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  const requirements=document.getElementById("requirements").value.trim();
+  const skills=[...document.querySelectorAll('input[name="skill"]:checked')].map(x=>x.value);
+
+  if(!skills.length){
+    alert("請至少選擇一項評量技能！");
+    return;
+  }
+
+  if(!vocab.length && !grammar.length){
+    alert("請至少輸入一個生詞或語法點！");
+    return;
+  }
+
+  const words=vocab.length?vocab:["教師尚未提供生詞"];
+  const grammars=grammar.length?grammar:["教師尚未提供語法"];
+
+  const templates={
+    choice:[
+      (w)=>({q:`下列哪一個情境最適合使用「${w}」？`,options:["符合該詞語的情境","完全不相關的情境","相反的情境","無法判斷"],answer:"A",explain:"此題需要教師依照該詞語的實際意思，確認選項是否正確。",skill:"詞彙"}),
+      (w)=>({q:`請選出「${w}」的正確使用方式。`,options:["在合適的語境中使用","任意替換其他詞語","完全省略語境","不考慮句子意思"],answer:"A",explain:"此題檢查詞語使用情境，正式施測前須補上經教師確認的具體語境。",skill:"詞彙"})
+    ],
+    fill:[
+      (w)=>({q:`請使用「${w}」完成一個完整句子：＿＿＿＿＿＿＿＿。`,options:[],answer:`答案需包含「${w}」，並符合語意與語法。`,explain:"教師可依句意、詞語使用及句子完整度評分。",skill:"詞彙"})
+    ],
+    match:[
+      (w)=>({q:`請為「${w}」寫出適合的意思或情境。`,options:[],answer:`教師須依課堂所教詞義核對。`,explain:"可要求學生配對詞語與圖片、解釋或情境。",skill:"詞彙"})
+    ],
+    short:[
+      (w)=>({q:`請運用「${w}」造一個完整句子。`,options:[],answer:`答案須正確使用「${w}」，句意通順。`,explain:"評量詞語理解與實際運用能力。",skill:"書寫"})
+    ]
+  };
+
+  const grammarTemplates=[
+    (g)=>({q:`請使用「${g}」造一個符合自己生活經驗的句子。`,options:[],answer:`答案須符合「${g}」的結構與語意。`,explain:"檢查學生是否能在實際語境中運用目標語法。",skill:"語法"}),
+    (g)=>({q:`請說明「${g}」的使用方式，並自行舉例。`,options:[],answer:`需正確說明結構、語意與使用情境。`,explain:"檢查學生是否理解語法的形式與功能。",skill:"語法"})
+  ];
+
+  const all=[];
+  const selectedTypes=type==="mixed"?["choice","fill","match","short"]:[type];
+
+  for(let i=0;i<count;i++){
+    const skill=skills[i%skills.length];
+    let item;
+    if(skill==="語法" && grammar.length){
+      item=grammarTemplates[i%grammarTemplates.length](grammars[i%grammars.length]);
+      item.skill="語法";
+    }else if(skill==="閱讀"){
+      item={
+        q:"閱讀教師提供的短文，回答：文章主要在說明什麼？",
+        options:[],
+        answer:"依教師提供的閱讀文章與標準答案評定。",
+        explain:"教師需另外提供符合學生程度的閱讀文本。",
+        skill:"閱讀"
+      };
+    }else if(skill==="口語表達"){
+      item={
+        q:`請以「${topic}」為主題，進行一分鐘口語表達。`,
+        options:[],
+        answer:"依表達內容、流暢度、詞彙及語法評分。",
+        explain:"可由教師面對面評量或錄音評量。",
+        skill:"口語表達"
+      };
+    }else if(skill==="漢字"){
+      const w=words[i%words.length];
+      item={
+        q:`請寫出「${w}」的正確漢字，並說明其意思。`,
+        options:[],
+        answer:`需正確寫出「${w}」，並說明詞義。`,
+        explain:"可評量字形辨識、書寫與詞義理解。",
+        skill:"漢字"
+      };
+    }else if(skill==="書寫"){
+      item={
+        q:`請以「${topic}」為主題，寫出一段完整文字，並盡量使用課堂所學詞語。`,
+        options:[],
+        answer:"依內容完整度、語法正確性、詞彙運用及組織評分。",
+        explain:"教師可依學生程度調整字數與完成時間。",
+        skill:"書寫"
+      };
+    }else{
+      const w=words[i%words.length];
+      const actualType=selectedTypes[i%selectedTypes.length];
+      const fn=templates[actualType] || templates.choice;
+      item=fn[i%fn.length](w);
+      item.skill=skill;
+    }
+    all.push(item);
+  }
+
+  currentQuestions=all;
+  renderPaper({topic,level,audience,requirements,skills});
+}
+
+function renderPaper(info){
+  let html=`
+    <h2 style="text-align:center;color:#294b78">華語學習評量試卷</h2>
+    <p style="text-align:center">${info.topic}｜${info.level}</p>
+    <p>學生：________________　日期：________________　分數：____________</p>
+    <p>學生背景：${escapeHTML(info.audience)}</p>
+    <p>評量技能：${info.skills.join("、")}</p>
+    <hr>
+    <h2>第一部分：評量題目</h2>
+  `;
+
+  currentQuestions.forEach((q,i)=>{
+    html+=`<div class="question">
+      <h3>${i+1}. [${escapeHTML(q.skill)}] ${escapeHTML(q.q)}</h3>`;
+    if(q.options.length){
+      q.options.forEach((o,j)=>{
+        html+=`<p>${"ABCD"[j]}. ${escapeHTML(o)}</p>`;
+      });
+    }else{
+      html+=`<p>作答：________________________________________________</p>`;
+    }
+    html+="</div>";
+  });
+
+  html+=`
+    <h2>第二部分：參考答案與教師解析</h2>
+  `;
+
+  currentQuestions.forEach((q,i)=>{
+    html+=`<div class="answer">
+      <strong>第 ${i+1} 題｜${escapeHTML(q.skill)}</strong><br>
+      參考答案：${escapeHTML(q.answer)}<br>
+      教師解析：${escapeHTML(q.explain)}
+    </div>`;
+  });
+
+  html+=`
+    <h2>第三部分：教師評分規準</h2>
+    <table class="rubric">
+      <tr><th>評量項目</th><th>評量重點</th><th>建議配分</th></tr>
+      <tr><td>內容理解</td><td>是否理解題目與情境</td><td>25%</td></tr>
+      <tr><td>詞彙運用</td><td>是否正確使用目標詞彙</td><td>25%</td></tr>
+      <tr><td>語法表現</td><td>句型結構與語意是否正確</td><td>25%</td></tr>
+      <tr><td>表達完整度</td><td>回答是否清楚且完整</td><td>25%</td></tr>
+    </table>
+    <p class="note">評分規準為通用建議，教師可依評量技能及課程目標調整。選擇題與其他題型的答案仍須經教師確認。</p>
+    <h2>第四部分：教師補充紀錄</h2>
+    <p>學生優點：________________________________________________</p>
+    <p>待加強項目：______________________________________________</p>
+    <p>後續教學建議：____________________________________________</p>
+    <p class="note">教師補充要求：${escapeHTML(info.requirements || "無")}</p>
+  `;
+
+  document.getElementById("paper").innerHTML=html;
+  document.getElementById("result").style.display="block";
+  document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function clearAll(){
+  if(!confirm("確定要清除所有輸入內容嗎？"))return;
+  document.querySelectorAll("input[type=text],textarea").forEach(x=>x.value="");
+  document.getElementById("result").style.display="none";
+  currentQuestions=[];
+}
+
+function copyPaper(){
+  const text=document.getElementById("paper").innerText;
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text)
+      .then(()=>alert("評量內容已複製！"))
+      .catch(()=>fallbackCopy(text));
+  }else{
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text){
+  const area=document.createElement("textarea");
+  area.value=text;
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand("copy");
+  area.remove();
+  alert("評量內容已複製！");
+}
+</script>
+</body>
+</html>
