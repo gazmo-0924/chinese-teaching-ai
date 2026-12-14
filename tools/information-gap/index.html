@@ -290,8 +290,10 @@ function generate() {
     return;
   }
 
-  const records = raw.split("\n")
-    .map(line => line.split("|").map(x => x.trim()))
+
+
+const records = raw.split("\n")
+    .map(line => line.split(/[|｜]/).map(x => x.trim()))
     .filter(parts => parts.some(Boolean));
 
   if (records.some(parts => parts.length !== 3 ||
