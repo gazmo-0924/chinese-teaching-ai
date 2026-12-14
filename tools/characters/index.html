@@ -1,0 +1,661 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語漢字學習助手</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f4f6fa;
+  color: #26334a;
+}
+
+header {
+  background: #243b64;
+  color: white;
+  padding: 30px 20px;
+}
+
+header a {
+  color: #dce6f5;
+  text-decoration: none;
+}
+
+main {
+  max-width: 950px;
+  margin: 30px auto;
+  padding: 0 16px;
+}
+
+.panel {
+  background: white;
+  padding: 24px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #0000000d;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 17px;
+  margin: 6px 4px 0 0;
+  background: #345b96;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover { background: #243b64; }
+
+.tabs button {
+  background: #e8edf5;
+  color: #345b96;
+}
+
+.tabs button.active {
+  background: #345b96;
+  color: white;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ccd4e0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 15px 0 7px;
+}
+
+.result {
+  background: #f2f6fc;
+  padding: 18px;
+  margin-top: 18px;
+  border-radius: 10px;
+  line-height: 1.9;
+}
+
+.bigchar {
+  font-size: 76px;
+  font-weight: bold;
+  color: #345b96;
+  text-align: center;
+  margin: 12px;
+}
+
+.charrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.charcard {
+  flex: 1;
+  min-width: 110px;
+  padding: 15px;
+  background: #f2f6fc;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.charcard strong {
+  display: block;
+  font-size: 40px;
+}
+
+.note {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.hidden { display: none; }
+
+.question {
+  background: #f2f6fc;
+  padding: 20px;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+.choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 9px 0;
+  background: white;
+  color: #26334a;
+  border: 1px solid #dce3ed;
+}
+
+.choice:hover {
+  background: #edf2fa;
+}
+
+.feedback {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #edf2fa;
+  line-height: 1.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="../../index.html">← 返回工具首頁</a>
+  <h1>華語漢字學習助手</h1>
+  <p>從字形、部件、詞義到記憶練習，建立漢字學習策略</p>
+</header>
+
+<main>
+
+<section class="panel">
+  <h2>學習功能</h2>
+  <div class="tabs">
+    <button id="tab1" class="active" onclick="switchTab('lookup')">
+      漢字分析
+    </button>
+    <button id="tab2" onclick="switchTab('compare')">
+      形近字比較
+    </button>
+    <button id="tab3" onclick="switchTab('memory')">
+      記憶聯想
+    </button>
+    <button id="tab4" onclick="switchTab('quiz')">
+      漢字測驗
+    </button>
+  </div>
+</section>
+
+<section id="lookup" class="panel">
+  <h2>一、漢字結構分析</h2>
+  <p class="note">輸入一個漢字，查詢內建字庫中的教學資料。</p>
+
+  <label for="character">輸入漢字</label>
+  <input id="character" maxlength="1" placeholder="例如：休">
+
+  <button onclick="lookupCharacter()">查詢漢字</button>
+
+  <div id="lookupResult" class="result hidden"></div>
+
+  <p class="note">
+    示範字庫包含部分常用漢字。沒有資料的字不會自動推測部首或字源。
+  </p>
+</section>
+
+<section id="compare" class="panel hidden">
+  <h2>二、形近字比較</h2>
+  <p class="note">選擇一組容易混淆的漢字，觀察字形及詞義差異。</p>
+
+  <label for="compareSet">選擇形近字組合</label>
+  <select id="compareSet">
+    <option value="qing">清、請、情</option>
+    <option value="yang">羊、洋、樣</option>
+    <option value="ma">媽、嗎、馬</option>
+    <option value="jin">今、令</option>
+    <option value="tu">土、士</option>
+  </select>
+
+  <button onclick="compareCharacters()">開始比較</button>
+
+  <div id="compareResult" class="result hidden"></div>
+</section>
+
+<section id="memory" class="panel hidden">
+  <h2>三、漢字記憶聯想</h2>
+
+  <label for="memoryCharacter">輸入想記住的漢字</label>
+  <input id="memoryCharacter" maxlength="1" placeholder="例如：休">
+
+  <button onclick="createMemory()">產生記憶提示</button>
+
+  <div id="memoryResult" class="result hidden"></div>
+
+  <p class="note">
+    記憶聯想是輔助教學的創意提示，不等同於漢字的歷史字源。
+  </p>
+</section>
+
+<section id="quiz" class="panel hidden">
+  <h2>四、漢字小測驗</h2>
+  <p class="note">透過選擇題練習辨識漢字與詞義。</p>
+
+  <button onclick="startQuiz()">開始測驗</button>
+
+  <div id="quizArea" class="hidden">
+    <p id="quizProgress"></p>
+    <div class="question">
+      <h3 id="questionText"></h3>
+      <div id="choices"></div>
+    </div>
+    <div id="quizFeedback" class="feedback hidden"></div>
+    <button id="nextButton" class="hidden" onclick="nextQuestion()">
+      下一題
+    </button>
+  </div>
+</section>
+
+</main>
+
+<script>
+const dictionary = {
+  "休": {
+    meaning:"休息、停止工作或活動。",
+    radical:"人部",
+    structure:"左右結構",
+    components:"亻（人）＋木",
+    example:"我累了，想休息一下。",
+    mnemonic:"可以想像一個人靠著樹木休息。",
+    note:"「人靠樹休息」是幫助記憶的聯想，不是字源考證。"
+  },
+  "明": {
+    meaning:"明亮、清楚，也可表示時間上的明天。",
+    radical:"日部",
+    structure:"左右結構",
+    components:"日＋月",
+    example:"今天的天氣很明亮。",
+    mnemonic:"可以聯想太陽和月亮一起出現，帶來明亮的感覺。",
+    note:"這是記憶聯想，不能直接當作完整字源解釋。"
+  },
+  "好": {
+    meaning:"表示喜歡、良好或令人滿意。",
+    radical:"女部",
+    structure:"左右結構",
+    components:"女＋子",
+    example:"這本書很好看。",
+    mnemonic:"可以透過「女」與「子」兩個部件辨識字形。",
+    note:"此處是字形觀察，不代表所有歷史字義都可由故事推導。"
+  },
+  "媽": {
+    meaning:"母親。",
+    radical:"女部",
+    structure:"左右結構",
+    components:"女＋馬",
+    example:"我媽媽是越南人。",
+    mnemonic:"先記住左邊的女部，再辨認右邊的馬。",
+    note:"這是部件辨識提示，不是字源故事。"
+  },
+  "河": {
+    meaning:"天然或人工形成的水道。",
+    radical:"水部（三點水）",
+    structure:"左右結構",
+    components:"氵＋可",
+    example:"河邊有很多樹。",
+    mnemonic:"看到三點水，可以聯想到與水有關的詞義。",
+    note:"部首可作為詞義提示，但不能單憑部首推斷所有字義。"
+  },
+  "清": {
+    meaning:"清楚、乾淨，也可形容水清澈。",
+    radical:"水部（三點水）",
+    structure:"左右結構",
+    components:"氵＋青",
+    example:"這杯水很清澈。",
+    mnemonic:"三點水提供水的聯想，右邊的青協助辨認字形。",
+    note:"這是部件與詞義的教學提示，不是完整字源考證。"
+  },
+  "請": {
+    meaning:"表示禮貌地要求或邀請。",
+    radical:"言部",
+    structure:"左右結構",
+    components:"訁＋青",
+    example:"請問，車站在哪裡？",
+    mnemonic:"左邊的言字旁可以幫助聯想到說話與語言。",
+    note:"部首提供詞義線索，實際用法仍需搭配詞語學習。"
+  },
+  "情": {
+    meaning:"感情、心情或情況。",
+    radical:"心部（忄）",
+    structure:"左右結構",
+    components:"忄＋青",
+    example:"我今天的心情很好。",
+    mnemonic:"左邊的心字旁可以聯想到心理與感受。",
+    note:"這是部件聯想，不是完整字源解釋。"
+  },
+  "洋": {
+    meaning:"海洋，也可表示具有外國特色。",
+    radical:"水部（三點水）",
+    structure:"左右結構",
+    components:"氵＋羊",
+    example:"太平洋非常大。",
+    mnemonic:"三點水可以幫助聯想到水域。",
+    note:"這是部首聯想，實際詞義需依語境判斷。"
+  },
+  "樣": {
+    meaning:"樣子、形式或種類。",
+    radical:"木部",
+    structure:"左右結構",
+    components:"木＋羕",
+    example:"這兩件衣服的樣子不一樣。",
+    mnemonic:"先注意左邊的木字旁，再觀察右側複合部件。",
+    note:"這是字形辨識提示，不是字源考證。"
+  },
+  "嗎": {
+    meaning:"常放在句尾，形成是非疑問句。",
+    radical:"口部",
+    structure:"左右結構",
+    components:"口＋馬",
+    example:"你今天有空嗎？",
+    mnemonic:"口字旁可幫助聯想到說話與語氣。",
+    note:"這是部首提示，需搭配句型理解其語法功能。"
+  },
+  "馬": {
+    meaning:"一種動物，也用於部分姓氏與詞語。",
+    radical:"馬部",
+    structure:"獨體字",
+    components:"馬",
+    example:"馬在草地上跑。",
+    mnemonic:"可以從傳統字形聯想到馬的外形。",
+    note:"字形聯想不等於正式的字源分析。"
+  },
+  "今": {
+    meaning:"現在、目前或今天。",
+    radical:"人部",
+    structure:"上下結構",
+    components:"字形整體辨識",
+    example:"今天我要去學校。",
+    mnemonic:"將「今」與「今天、今年、今晚」一起記憶。",
+    note:"這是詞語搭配記憶提示。"
+  },
+  "令": {
+    meaning:"命令、使令，也可表示季節或時節。",
+    radical:"人部",
+    structure:"上下結構",
+    components:"字形整體辨識",
+    example:"老師下了一個命令。",
+    mnemonic:"可將「令」與「命令、命令句」一起記憶。",
+    note:"這是詞語聯想提示。"
+  },
+  "土": {
+    meaning:"泥土、土地。",
+    radical:"土部",
+    structure:"獨體字",
+    components:"土",
+    example:"花長在土裡。",
+    mnemonic:"下方較長的橫畫可以幫助辨識字形。",
+    note:"這是字形觀察提示。"
+  },
+  "士": {
+    meaning:"有一定專業或身分的人，也可指古代讀書人。",
+    radical:"士部",
+    structure:"獨體字",
+    components:"士",
+    example:"他是一位醫士。",
+    mnemonic:"注意上方橫畫較長、下方橫畫較短。",
+    note:"這是字形辨識提示。"
+  }
+};
+
+const comparisonSets = {
+  qing: ["清","請","情"],
+  yang: ["羊","洋","樣"],
+  ma: ["媽","嗎","馬"],
+  jin: ["今","令"],
+  tu: ["土","士"]
+};
+
+const quizData = [
+  {
+    q:"哪一個字表示「休息」？",
+    options:["休","明","河","清"],
+    answer:"休",
+    explain:"「休息」的「休」是人部，左右結構。"
+  },
+  {
+    q:"哪一個字常用於禮貌地提出問題？",
+    options:["情","請","洋","馬"],
+    answer:"請",
+    explain:"「請問」中的「請」是言字旁。"
+  },
+  {
+    q:"哪一個字表示「心情」的意思？",
+    options:["清","河","情","媽"],
+    answer:"情",
+    explain:"「情」有忄，常與心理、感受有關。"
+  },
+  {
+    q:"哪一個字表示母親？",
+    options:["嗎","馬","媽","明"],
+    answer:"媽",
+    explain:"「媽媽」的「媽」是女字旁。"
+  },
+  {
+    q:"哪一個字表示泥土、土地？",
+    options:["士","土","今","令"],
+    answer:"土",
+    explain:"「土」與土地、泥土有關。"
+  },
+  {
+    q:"「你今天有空嗎？」應該使用哪一個字？",
+    options:["媽","馬","嗎","明"],
+    answer:"嗎",
+    explain:"「嗎」常用於句尾，構成是非疑問句。"
+  }
+];
+
+let quizIndex = 0;
+let quizScore = 0;
+let answered = false;
+
+function switchTab(id) {
+  ["lookup","compare","memory","quiz"].forEach((name,i)=>{
+    document.getElementById(name).classList.toggle("hidden",name!==id);
+    document.getElementById("tab"+(i+1)).classList.toggle("active",name===id);
+  });
+}
+
+function lookupCharacter() {
+  const char = document.getElementById("character").value.trim();
+  const box = document.getElementById("lookupResult");
+
+  if (!char) {
+    alert("請輸入一個漢字！");
+    return;
+  }
+
+  if ([...char].length !== 1) {
+    alert("請一次輸入一個漢字！");
+    return;
+  }
+
+  box.classList.remove("hidden");
+
+  const data = dictionary[char];
+
+  if (!data) {
+    box.innerHTML = `
+      <div class="bigchar">${escapeHTML(char)}</div>
+      <p><strong>查詢結果：</strong>目前內建示範字庫沒有這個字的完整資料。</p>
+      <p>請勿直接推測它的部首、字源或結構。</p>
+      <p>你可以先使用教育部國字標準字體筆順學習網查詢。</p>
+      <p><a href="https://stroke-order.learningweb.moe.edu.tw/" target="_blank" rel="noopener">前往教育部國字標準字體筆順學習網 ↗</a></p>
+    `;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="bigchar">${escapeHTML(char)}</div>
+    <p><strong>字義：</strong>${escapeHTML(data.meaning)}</p>
+    <p><strong>部首：</strong>${escapeHTML(data.radical)}</p>
+    <p><strong>結構：</strong>${escapeHTML(data.structure)}</p>
+    <p><strong>部件觀察：</strong>${escapeHTML(data.components)}</p>
+    <p><strong>例句：</strong>${escapeHTML(data.example)}</p>
+    <p><strong>記憶提示：</strong>${escapeHTML(data.mnemonic)}</p>
+    <p class="note">資料說明：${escapeHTML(data.note)}</p>
+    <p><a href="https://stroke-order.learningweb.moe.edu.tw/" target="_blank" rel="noopener">查看教育部筆順資料 ↗</a></p>
+  `;
+}
+
+function compareCharacters() {
+  const key = document.getElementById("compareSet").value;
+  const chars = comparisonSets[key];
+  const box = document.getElementById("compareResult");
+
+  box.classList.remove("hidden");
+
+  box.innerHTML = `
+    <h3>形近字比較</h3>
+    <div class="charrow">
+      ${chars.map(char=>{
+        const data = dictionary[char];
+        return `
+          <div class="charcard">
+            <strong>${escapeHTML(char)}</strong>
+            <b>${escapeHTML(data.meaning)}</b>
+            <p>部首：${escapeHTML(data.radical)}</p>
+            <p>結構：${escapeHTML(data.structure)}</p>
+            <p>例句：${escapeHTML(data.example)}</p>
+          </div>
+        `;
+      }).join("")}
+    </div>
+    <p class="note">
+      比較時請特別觀察部首、部件及整體字形，
+      並注意相似字不一定具有相同詞義。
+    </p>
+  `;
+}
+
+function createMemory() {
+  const char = document.getElementById("memoryCharacter").value.trim();
+  const box = document.getElementById("memoryResult");
+
+  if ([...char].length !== 1 || !char) {
+    alert("請輸入一個漢字！");
+    return;
+  }
+
+  box.classList.remove("hidden");
+
+  const data = dictionary[char];
+
+  if (!data) {
+    box.innerHTML = `
+      <div class="bigchar">${escapeHTML(char)}</div>
+      <p>目前沒有這個字的內建記憶資料。</p>
+      <p>你可以自己設計聯想故事，但請不要將創意故事當成正式字源。</p>
+    `;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="bigchar">${escapeHTML(char)}</div>
+    <h3>記憶小提示</h3>
+    <p>${escapeHTML(data.mnemonic)}</p>
+    <p><strong>字義：</strong>${escapeHTML(data.meaning)}</p>
+    <p><strong>例句：</strong>${escapeHTML(data.example)}</p>
+    <p class="note">${escapeHTML(data.note)}</p>
+  `;
+}
+
+function startQuiz() {
+  quizIndex = 0;
+  quizScore = 0;
+  answered = false;
+
+  document.getElementById("quizArea").classList.remove("hidden");
+  document.getElementById("quizFeedback").classList.add("hidden");
+  document.getElementById("nextButton").classList.add("hidden");
+
+  showQuestion();
+}
+
+function showQuestion() {
+  const item = quizData[quizIndex];
+
+  answered = false;
+
+  document.getElementById("quizProgress").textContent =
+    `第 ${quizIndex+1} 題／共 ${quizData.length} 題`;
+
+  document.getElementById("questionText").textContent = item.q;
+
+  document.getElementById("choices").innerHTML = "";
+
+  item.options.forEach(option=>{
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.textContent = option;
+    btn.onclick = ()=>checkAnswer(option);
+    document.getElementById("choices").appendChild(btn);
+  });
+
+  document.getElementById("quizFeedback").classList.add("hidden");
+  document.getElementById("nextButton").classList.add("hidden");
+}
+
+function checkAnswer(option) {
+  if (answered) return;
+  answered = true;
+
+  const item = quizData[quizIndex];
+  const correct = option === item.answer;
+
+  if (correct) quizScore++;
+
+  document.getElementById("quizFeedback").classList.remove("hidden");
+  document.getElementById("quizFeedback").textContent =
+    (correct ? "答對了！" : "再加油！正確答案是「"+item.answer+"」。")
+    + item.explain;
+
+  document.getElementById("nextButton").classList.remove("hidden");
+  document.getElementById("nextButton").textContent =
+    quizIndex === quizData.length-1 ? "查看測驗結果" : "下一題";
+}
+
+function nextQuestion() {
+  quizIndex++;
+
+  if (quizIndex >= quizData.length) {
+    document.getElementById("questionText").textContent = "測驗完成！";
+    document.getElementById("choices").innerHTML = "";
+    document.getElementById("quizProgress").textContent = "測驗結果";
+
+    document.getElementById("quizFeedback").textContent =
+      `你的成績是 ${quizScore}／${quizData.length} 分。`
+      + (quizScore === quizData.length
+        ? "非常好，全部答對！"
+        : "建議重新練習容易混淆的漢字。");
+
+    document.getElementById("nextButton").classList.add("hidden");
+    return;
+  }
+
+  showQuestion();
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+</script>
+
+</body>
+</html>
