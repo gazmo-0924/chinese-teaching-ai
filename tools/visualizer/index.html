@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生詞視覺化教學助手</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f4f6fa;
+  color: #26334a;
+}
+
+header {
+  background: #243b64;
+  color: white;
+  padding: 30px 20px;
+}
+
+header a {
+  color: #dce6f5;
+  text-decoration: none;
+}
+
+main {
+  max-width: 850px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.panel {
+  background: white;
+  padding: 25px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #0000000d;
+}
+
+label {
+  display: block;
+  margin: 17px 0 7px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd4e0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 95px;
+  resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  margin-top: 18px;
+  background: #345b96;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover { background: #243b64; }
+
+#output {
+  min-height: 330px;
+  background: #f7f9fc;
+  line-height: 1.8;
+}
+
+.note {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="../../index.html">← 返回工具首頁</a>
+  <h1>生詞視覺化教學助手</h1>
+  <p>將抽象詞義轉化為具體、容易理解的視覺情境</p>
+</header>
+
+<main>
+
+<section class="panel">
+  <h2>一、生詞基本資料</h2>
+
+  <label for="word">目標生詞</label>
+  <input id="word" placeholder="例如：搬家">
+
+  <label for="meaning">生詞意思</label>
+  <textarea id="meaning" placeholder="例如：把原本住的地方的東西搬到另一個地方。"></textarea>
+
+  <label for="example">例句</label>
+  <textarea id="example" placeholder="例如：下個月我要搬家。"></textarea>
+
+  <label for="level">學生華語程度</label>
+  <select id="level">
+    <option>TBCL 1（入門）</option>
+    <option>TBCL 2（初級）</option>
+    <option selected>TBCL 3（A2）</option>
+    <option>TBCL 4（中級）</option>
+    <option>TBCL 5（中高級）</option>
+    <option>TBCL 6（高級）</option>
+  </select>
+
+  <label for="language">學生主要母語</label>
+  <input id="language" placeholder="例如：英文、越南文、印尼文">
+
+  <label for="context">教學情境</label>
+  <select id="context">
+    <option>日常生活</option>
+    <option>學校生活</option>
+    <option>職場情境</option>
+    <option>購物與消費</option>
+    <option>交通與旅行</option>
+    <option>人際互動</option>
+    <option>自然與環境</option>
+    <option>抽象概念</option>
+    <option>其他</option>
+  </select>
+</section>
+
+<section class="panel">
+  <h2>二、視覺素材設定</h2>
+
+  <label for="media">素材類型</label>
+  <select id="media">
+    <option>單張教學圖片</option>
+    <option>連續情境圖片</option>
+    <option>短影片</option>
+    <option>圖片與影片皆需要</option>
+  </select>
+
+  <label for="style">圖片風格</label>
+  <select id="style">
+    <option>寫實攝影風格</option>
+    <option>簡潔扁平插畫</option>
+    <option>兒童繪本風格</option>
+    <option>3D 立體插畫</option>
+    <option>漫畫風格</option>
+    <option>教科書教材風格</option>
+  </select>
+
+  <label for="focus">希望呈現的教學重點</label>
+  <select id="focus">
+    <option>直接呈現詞語意思</option>
+    <option>呈現詞語使用情境</option>
+    <option>呈現人物動作</option>
+    <option>比較相似詞語</option>
+    <option>呈現事件發展過程</option>
+    <option>呈現抽象概念</option>
+  </select>
+
+  <label for="extra">其他要求</label>
+  <textarea id="extra" placeholder="例如：人物以亞洲大學生為主，不要出現文字，畫面簡潔。"></textarea>
+
+  <button type="button" onclick="generate()">產生視覺素材提示詞</button>
+</section>
+
+<section class="panel">
+  <h2>三、AI 生成提示詞</h2>
+  <p class="note">
+    本工具會產生可複製的圖像或影片生成指令，
+    可再貼到支援圖像或影片生成的 AI 工具。
+  </p>
+
+  <textarea id="output" readonly placeholder="生成結果會顯示在這裡……"></textarea>
+
+  <button type="button" onclick="copyPrompt()">複製提示詞</button>
+
+  <p id="message" class="note"></p>
+</section>
+
+</main>
+
+<script>
+function generate() {
+
+  const word = document.getElementById("word").value.trim();
+  const meaning = document.getElementById("meaning").value.trim();
+  const example = document.getElementById("example").value.trim();
+  const level = document.getElementById("level").value;
+  const language = document.getElementById("language").value.trim();
+  const context = document.getElementById("context").value;
+  const media = document.getElementById("media").value;
+  const style = document.getElementById("style").value;
+  const focus = document.getElementById("focus").value;
+  const extra = document.getElementById("extra").value.trim();
+
+  if (!word || !meaning) {
+    alert("請至少填寫目標生詞及生詞意思！");
+    return;
+  }
+
+  const prompt = `你是一位專業的華語第二語言教學設計師，
+同時具備教育視覺設計與 AI 圖像生成的專業知識。
+
+請為以下華語生詞設計適合語言學習者的視覺教學素材。
+
+【一、生詞資料】
+
+目標生詞：${word}
+
+詞義：${meaning}
+
+例句：${example || "未提供，請勿自行假設例句。"}
+
+【二、學習者資料】
+
+華語程度：${level}
+
+學生主要母語：${language || "未提供"}
+
+教學情境：${context}
+
+【三、視覺素材設定】
+
+素材類型：${media}
+
+視覺風格：${style}
+
+教學重點：${focus}
+
+其他要求：${extra || "無"}
+
+【四、華語教學設計要求】
+
+1. 圖像必須準確呈現目標生詞的詞義。
+2. 優先使用具體、容易辨識的生活情境。
+3. 人物動作、物品與場景必須符合詞義。
+4. 不要加入與目標詞義無關的裝飾元素。
+5. 如果詞語具有多種意思，請指出目前採用的詞義。
+6. 抽象詞語應透過適當情境、人物表情或象徵性畫面呈現。
+7. 畫面應符合學生的年齡與文化背景。
+8. 除非教師要求，圖片不要出現文字、字幕或水印。
+9. 不要讓圖片產生容易造成詞義誤解的內容。
+
+【五、請依照以下格式輸出】
+
+A. 詞義與視覺分析
+說明這個詞適合用什麼畫面呈現，以及原因。
+
+B. 圖像／影片設計構想
+描述人物、動作、物品、場景與畫面安排。
+
+C. AI 生成提示詞
+提供完整、具體、可直接複製使用的生成指令。
+
+D. 教師教學建議
+說明教師可以如何運用素材引導學生理解詞義。
+
+E. 學習者理解檢核
+設計兩個簡短問題，確認學生是否理解目標生詞。
+
+請注意：你的設計目標是協助學生理解華語詞義，
+而不只是製作美觀的圖片。`;
+
+  document.getElementById("output").value = prompt;
+  document.getElementById("message").textContent =
+    "已成功產生視覺素材提示詞！";
+}
+
+async function copyPrompt() {
+
+  const output = document.getElementById("output");
+
+  if (!output.value) {
+    alert("請先產生提示詞！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    document.getElementById("message").textContent = "已成功複製！";
+  } catch (error) {
+    output.select();
+    document.execCommand("copy");
+    document.getElementById("message").textContent = "已嘗試複製提示詞。";
+  }
+}
+</script>
+
+</body>
+</html>
