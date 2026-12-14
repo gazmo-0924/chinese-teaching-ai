@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>語法簡報提示詞生成器</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f4f6fa;
+  color: #26334a;
+}
+
+header {
+  background: #243b64;
+  color: white;
+  padding: 30px 20px;
+}
+
+header a {
+  color: #dce6f5;
+  text-decoration: none;
+}
+
+main {
+  max-width: 850px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.panel {
+  background: white;
+  padding: 25px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #0000000d;
+}
+
+label {
+  display: block;
+  margin: 17px 0 7px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd4e0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  margin-top: 18px;
+  background: #345b96;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover { background: #243b64; }
+
+#output {
+  min-height: 300px;
+  background: #f7f9fc;
+  line-height: 1.8;
+}
+
+.note {
+  color: #718096;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="../../index.html">← 返回工具首頁</a>
+  <h1>語法簡報提示詞生成器</h1>
+  <p>將華語語法知識轉化為清楚易懂的教學簡報</p>
+</header>
+
+<main>
+
+<section class="panel">
+  <h2>一、課程基本資料</h2>
+
+  <label for="topic">課程主題</label>
+  <input id="topic" placeholder="例如：我的週末生活">
+
+  <label for="level">學生華語程度</label>
+  <select id="level">
+    <option>TBCL 1（入門）</option>
+    <option>TBCL 2（初級）</option>
+    <option selected>TBCL 3（A2）</option>
+    <option>TBCL 4（中級）</option>
+    <option>TBCL 5（中高級）</option>
+    <option>TBCL 6（高級）</option>
+  </select>
+
+  <label for="grammar">目標語法點</label>
+  <textarea id="grammar"
+    placeholder="例如：一邊……一邊……"></textarea>
+
+  <label for="structure">語法結構或使用規則</label>
+  <textarea id="structure"
+    placeholder="例如：主語＋一邊＋動作一＋一邊＋動作二"></textarea>
+
+  <label for="examples">教師提供的例句</label>
+  <textarea id="examples"
+    placeholder="例如：我一邊聽音樂，一邊寫作業。"></textarea>
+
+  <label for="background">學生背景</label>
+  <textarea id="background"
+    placeholder="例如：外籍大學生，母語為英文，已學過基本句型。"></textarea>
+
+  <label for="errors">希望比較的常見錯誤</label>
+  <textarea id="errors"
+    placeholder="例如：學生可能會把兩個不同時間的動作誤用在此句型。"></textarea>
+
+  <label for="needs">其他教學需求</label>
+  <textarea id="needs"
+    placeholder="例如：需要情境圖片、口語練習及分組活動。"></textarea>
+
+  <label for="slides">簡報頁數</label>
+  <select id="slides">
+    <option>5 頁</option>
+    <option selected>8 頁</option>
+    <option>10 頁</option>
+    <option>12 頁</option>
+    <option>15 頁</option>
+  </select>
+
+  <button type="button" onclick="generate()">產生語法簡報提示詞</button>
+</section>
+
+<section class="panel">
+  <h2>二、生成結果</h2>
+  <p class="note">檢查生成的提示詞，再複製至 AI 工具使用。</p>
+  <textarea id="output"
+    placeholder="生成的語法教學提示詞將顯示在這裡……"
+    readonly></textarea>
+  <button type="button" onclick="copyPrompt()">複製提示詞</button>
+  <p id="message" class="note"></p>
+</section>
+
+</main>
+
+<script>
+function generate() {
+  const topic = document.getElementById("topic").value.trim();
+  const level = document.getElementById("level").value;
+  const grammar = document.getElementById("grammar").value.trim();
+  const structure = document.getElementById("structure").value.trim();
+  const examples = document.getElementById("examples").value.trim();
+  const background = document.getElementById("background").value.trim();
+  const errors = document.getElementById("errors").value.trim();
+  const needs = document.getElementById("needs").value.trim();
+  const slides = document.getElementById("slides").value;
+
+  if (!grammar || !topic) {
+    alert("請至少填寫課程主題及目標語法點！");
+    return;
+  }
+
+  const prompt = `你是一位專業的華語教學設計專家，請設計一份華語語法教學簡報。
+
+【課程主題】
+${topic}
+
+【學生華語程度】
+${level}
+
+【目標語法點】
+${grammar}
+
+【語法結構或規則】
+${structure || "請先分析語法點，但不得在缺乏依據時自行斷定規則。"}
+
+【教師提供的例句】
+${examples || "未提供，請提出建議例句並清楚標示為建議。"}
+
+【學生背景】
+${background || "未提供，請勿自行假設。"}
+
+【常見錯誤】
+${errors || "請列出可能的學習困難，並標示為待教師確認的建議。"}
+
+【其他教學需求】
+${needs || "請依學生程度設計合適的教學活動。"}
+
+【簡報頁數】
+${slides}
+
+【簡報設計要求】
+
+一、語法導入
+以生活情境或對話引起學生學習動機。
+
+二、語法意義
+使用學生能理解的語言解釋語法的意思與使用時機。
+
+三、句型結構
+清楚呈現句型公式，說明各部分的功能。
+
+四、例句分析
+逐一分析例句，並解釋句子如何使用目標語法。
+
+五、正誤比較
+設計正確與錯誤句子的比較，說明錯誤原因。
+
+六、引導操練
+設計填空、替換及句型組合等練習。
+
+七、溝通應用
+設計能讓學生實際使用語法的口語或情境活動。
+
+八、教學限制
+1. 所有內容必須符合學生的華語程度。
+2. 不得將未提供的語法規則當成確定事實。
+3. 不得任意改寫教師提供的目標語法。
+4. 例句必須自然、正確且符合真實語境。
+5. 若有語法爭議，請明確標示並提出確認需求。
+
+請按照指定頁數，逐頁輸出：
+簡報標題、教學內容、教師引導語、學生練習及版面設計建議。`;
+
+  document.getElementById("output").value = prompt;
+  document.getElementById("message").textContent = "已成功產生語法簡報提示詞！";
+}
+
+async function copyPrompt() {
+  const output = document.getElementById("output");
+
+  if (!output.value) {
+    alert("請先產生提示詞！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    document.getElementById("message").textContent = "已成功複製！";
+  } catch (error) {
+    output.select();
+    document.execCommand("copy");
+    document.getElementById("message").textContent = "已嘗試複製提示詞。";
+  }
+}
+</script>
+
+</body>
+</html>
